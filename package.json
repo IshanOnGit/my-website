@@ -1,0 +1,15 @@
+{
+  "name": "ishansidhaye.com",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "dev": "node serve.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^6.0.1",
+    "@fontsource/libre-baskerville": "^6.0.1",
+    "marked": "^16.0.0"
+  }
+}

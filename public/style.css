@@ -1,0 +1,88 @@
+@import "/fonts/libre-baskerville/400.css";
+@import "/fonts/libre-baskerville/400-italic.css";
+@import "/fonts/libre-baskerville/700.css";
+@import "/fonts/inter/300.css";
+@import "/fonts/inter/300-italic.css";
+@import "/fonts/inter/600.css";
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fbfaf7, #141413);
+  --fg: light-dark(#1d1c1a, #e6e3dc);
+  --muted: light-dark(#6b675f, #99958c);
+  --line: light-dark(#e4e0d8, #2d2c29);
+  --accent: light-dark(#8a3b12, #e0a178);
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-font="baskerville"] body { font-family: "Libre Baskerville", Baskerville, Georgia, serif; font-size: 1.05rem; line-height: 1.75; }
+:root[data-font="thin"] body { font-family: Inter, system-ui, sans-serif; font-weight: 300; font-size: 1.075rem; }
+:root[data-font="thin"] :is(h1, h2, h3, strong, th, .home) { font-weight: 600; }
+
+* { box-sizing: border-box; }
+
+body {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem;
+  background: var(--bg);
+  color: var(--fg);
+  font: 1.125rem/1.65 Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  overflow-wrap: break-word;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 3.5rem;
+}
+
+header a { color: var(--muted); text-decoration: none; }
+header .home { color: var(--fg); font-weight: 700; }
+nav { display: flex; gap: 1.1rem; }
+nav a:hover, nav a[aria-current] { color: var(--fg); }
+
+.settings { display: flex; justify-content: flex-end; gap: 0.5rem; width: 100%; }
+.settings[hidden] { display: none; }
+.settings :is(select, button) {
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.15rem 0.6rem;
+  cursor: pointer;
+}
+.settings :is(select, button):hover { color: var(--fg); }
+
+a { color: var(--accent); text-underline-offset: 0.18em; }
+h1, h2, h3 { line-height: 1.25; margin: 2.2em 0 0.6em; }
+h1 { font-size: 1.75rem; margin-top: 0; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.1rem; }
+img { max-width: 100%; height: auto; }
+time { display: block; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+blockquote { margin: 1.5em 0; padding-left: 1.25em; border-left: 2px solid var(--line); color: var(--muted); }
+code { font-size: 0.88em; }
+pre { overflow-x: auto; padding: 1rem; border: 1px solid var(--line); border-radius: 6px; }
+table { display: block; overflow-x: auto; border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.35em 0.75em; text-align: left; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5em 0; }
+
+.card { margin-bottom: 2.5rem; padding: 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: 10px; }
+.card h2 { margin: 0 0 0.5rem; }
+.card p:last-child { margin-bottom: 0; }
+
+.list { list-style: none; padding: 0; }
+.list li { margin-bottom: 1.1rem; }
+.list p { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.95rem; }
+.missing { color: var(--muted); border-bottom: 1px dashed var(--muted); }
+
+aside, footer { border-top: 1px solid var(--line); margin-top: 4rem; }
+aside h2 { margin-top: 1.5rem; }
+footer { padding-top: 1.25rem; color: var(--muted); font-size: 0.85rem; }
+footer a { color: inherit; }

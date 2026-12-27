@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Editor</title>
+<script src="/sidhaye-29-ishan-is-admin/theme.js"></script>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/sidhaye-29-ishan-is-admin/admin.css">
+<script src="/sidhaye-29-ishan-is-admin/admin.js" defer></script>
+</head>
+<body>
+<header>
+<a class="home" href="/">← Site</a>
+<nav id="actions" hidden>
+<button type="button" data-new="writing">New post</button>
+<button type="button" data-new="wiki">New note</button>
+<a id="logout" href="/api/auth?action=logout">Sign out</a>
+</nav>
+</header>
+<main>
+<p id="status" role="status">Loading…</p>
+<p id="signin" hidden><a href="/api/auth?action=login">Sign in with GitHub</a></p>
+<div id="files" hidden></div>
+<form id="form" hidden>
+<h1 id="heading"></h1>
+<label>Title <input name="title" required autocomplete="off"></label>
+<label id="date">Date <input name="date" type="date"></label>
+<label>Summary <input name="summary" autocomplete="off"></label>
+<label>Text <textarea name="body" rows="18"></textarea></label>
+<p class="hint">Markdown: ## Heading, **bold**, _italic_, [text](https://…), [[Another page]]</p>
+<label class="check"><input name="draft" type="checkbox"> Draft (not shown on the site)</label>
+<div class="buttons">
+<button type="submit">Save</button>
+<button type="button" id="back">All pages</button>
+<button type="button" id="delete">Delete</button>
+</div>
+</form>
+</main>
+</body>
+</html>

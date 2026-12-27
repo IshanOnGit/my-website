@@ -1,0 +1,198 @@
+// Turns the Markdown in content/ into a static site in dist/.
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { Marked } from "marked";
+import { parse, slugify } from "./lib/content.js";
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const src = path.join(root, "content");
+const out = path.join(root, "dist");
+
+const esc = (s) =>
+  String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+async function load() {
+  const files = (await readdir(src, { recursive: true })).filter((f) => f.endsWith(".md"));
+  const pages = [];
+  for (const file of files) {
+    const { data, body } = parse(await readFile(path.join(src, file), "utf8"));
+    if (data.draft === "true") continue;
+    const parts = file.replace(/\\/g, "/").replace(/\.md$/, "").split("/");
+    const name = parts.at(-1);
+    if (name === "index") parts.pop();
+    else parts[parts.length - 1] = slugify(name);
+    pages.push({
+      body,
+      title: data.title || name,
+      date: data.date || "",
+      summary: data.summary || "",
+      section: parts.length > 1 ? parts[0] : "",
+      url: parts.length ? `/${parts.join("/")}/` : "/",
+      backlinks: new Set(),
+    });
+  }
+  return pages;
+}
+
+export async function build() {
+  const { default: config } = await import(`./site.config.js?t=${Date.now()}`);
+  const pages = await load();
+  // who-am-i.md is the card on the home page, not a page of its own.
+  const cardIndex = pages.findIndex((p) => p.url === "/who-am-i/");
+  const card = cardIndex < 0 ? null : pages.splice(cardIndex, 1)[0];
+
+  // [[Page title]] or [[Page title|label]] links to any page by title or file name.
+  const lookup = new Map();
+  for (const page of pages) {
+    lookup.set(slugify(page.title), page);
+    lookup.set(page.url.split("/").filter(Boolean).at(-1) ?? "home", page);
+  }
+
+  let current;
+  const marked = new Marked({
+    extensions: [
+      {
+        name: "wikilink",
+        level: "inline",
+        start: (s) => s.indexOf("[["),
+        tokenizer(s) {
+          const m = s.match(/^\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/);
+          if (m) return { type: "wikilink", raw: m[0], target: m[1].trim(), label: (m[2] || m[1]).trim() };
+        },
+        renderer({ target, label }) {
+          const page = lookup.get(slugify(target));
+          if (!page) {
+            console.warn(`Missing link [[${target}]] in ${current.url}`);
+            return `<span class="missing" title="Not written yet">${esc(label)}</span>`;
+          }
+          if (page !== current) page.backlinks.add(current);
+          return `<a href="${page.url}">${esc(label)}</a>`;
+        },
+      },
+    ],
+  });
+
+  // Render every body first so that all backlinks are known.
+  for (const page of pages) {
+    current = page;
+    page.html = marked.parse(page.body);
+  }
+
+  if (card) {
+    current = pages.find((p) => p.url === "/") ?? card;
+    card.html = marked.parse(card.body);
+  }
+
+  const newestFirst = (a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title);
+  const inSection = (s) => pages.filter((p) => p.section === s);
+
+  const list = (items, dated) =>
+    `<ul class="list">${items
+      .map(
+        (p) =>
+          `<li><a href="${p.url}">${esc(p.title)}</a>${dated && p.date ? `<time>${esc(p.date)}</time>` : ""}${
+            p.summary ? `<p>${esc(p.summary)}</p>` : ""
+          }</li>`,
+      )
+      .join("")}</ul>`;
+
+  const layout = (page, content) => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${page.url === "/" ? esc(config.title) : `${esc(page.title)} · ${esc(config.title)}`}</title>
+<meta name="description" content="${esc(page.summary || config.description)}">
+<script>try{for(const k of["theme","font"]){const v=localStorage.getItem(k);if(v)document.documentElement.dataset[k]=v}}catch{}</script>
+<link rel="stylesheet" href="/style.css">
+<script src="/settings.js" defer></script>
+<link rel="alternate" type="application/rss+xml" title="${esc(config.title)}" href="/feed.xml">
+</head>
+<body>
+<header>
+<a class="home" href="/">${esc(config.title)}</a>
+<nav>${config.nav
+    .map(([label, href]) => `<a href="${href}"${page.url.startsWith(href) ? ' aria-current="page"' : ""}>${label}</a>`)
+    .join("")}</nav>
+<div class="settings" hidden>
+<select id="font" aria-label="Font">
+<option value="">Serif</option>
+<option value="baskerville">Baskerville</option>
+<option value="thin">Thin</option>
+</select>
+<button id="theme" type="button"></button>
+</div>
+</header>
+<main>
+${content}
+</main>
+<footer>© ${new Date().getFullYear()} ${esc(config.title)} · <a href="/feed.xml">RSS</a></footer>
+</body>
+</html>
+`;
+
+  await rm(out, { recursive: true, force: true });
+  await mkdir(out, { recursive: true });
+  if (existsSync(path.join(root, "public"))) await cp(path.join(root, "public"), out, { recursive: true });
+
+  // Self-hosted fonts. Browsers only download one when a reader picks it.
+  for (const [family, styles] of [
+    ["libre-baskerville", ["400", "400-italic", "700"]],
+    ["inter", ["300", "300-italic", "600"]],
+  ]) {
+    const from = path.join(root, "node_modules", "@fontsource", family);
+    const to = path.join(out, "fonts", family);
+    await mkdir(path.join(to, "files"), { recursive: true });
+    for (const style of styles) {
+      const css = await readFile(path.join(from, `${style}.css`), "utf8");
+      await writeFile(path.join(to, `${style}.css`), css);
+      for (const [, file] of css.matchAll(/url\(\.\/(files\/[^)]+)\)/g)) await cp(path.join(from, file), path.join(to, file));
+    }
+  }
+
+  for (const page of pages) {
+    let content = `<article>${page.url === "/" ? "" : `<h1>${esc(page.title)}</h1>`}${
+      page.date ? `<time>${esc(page.date)}</time>` : ""
+    }${page.html}</article>`;
+
+    if (page.url === "/") {
+      if (card) content = `<section class="card"><h2>${esc(card.title)}</h2>${card.html}</section>` + content;
+      const recent = inSection("writing").sort(newestFirst).slice(0, 5);
+      if (recent.length) content += `<h2>Recent writing</h2>${list(recent, true)}`;
+    }
+    if (page.url === "/writing/") content += list(inSection("writing").sort(newestFirst), true);
+    if (page.url === "/wiki/")
+      content += list(inSection("wiki").sort((a, b) => a.title.localeCompare(b.title)), false);
+    if (page.backlinks.size)
+      content += `<aside><h2>Linked from</h2>${list([...page.backlinks], false)}</aside>`;
+
+    const dir = path.join(out, page.url);
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, "index.html"), layout(page, content));
+  }
+
+  await writeFile(
+    path.join(out, "404.html"),
+    layout({ url: "/404", title: "Not found" }, `<h1>Not found</h1><p><a href="/">Back home</a></p>`),
+  );
+
+  const items = inSection("writing")
+    .sort(newestFirst)
+    .map(
+      (p) =>
+        `<item><title>${esc(p.title)}</title><link>${config.url}${p.url}</link><guid>${config.url}${p.url}</guid>${
+          p.date ? `<pubDate>${new Date(p.date).toUTCString()}</pubDate>` : ""
+        }<description>${esc(p.summary)}</description></item>`,
+    )
+    .join("");
+  await writeFile(
+    path.join(out, "feed.xml"),
+    `<?xml version="1.0" encoding="utf-8"?><rss version="2.0"><channel><title>${esc(config.title)}</title><link>${config.url}</link><description>${esc(config.description)}</description>${items}</channel></rss>`,
+  );
+
+  console.log(`Built ${pages.length} pages into dist/`);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) await build();
