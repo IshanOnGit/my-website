@@ -22,7 +22,7 @@ Images go in `public/`. Link pages with `[[Title]]` or `[[Title|label]]`.
 
 ## Settings
 
-Site name, address and menu are in `site.config.js`. Colours and fonts are in `public/style.css`. Readers can switch light/dark and font from the footer.
+Site name, address and menu are in `site.config.js`. Colours and fonts are in `public/style.css`. Readers can switch light/dark from the footer.
 
 ## Publish on Vercel (one time)
 

@@ -1,7 +1,5 @@
-// Use the theme and font chosen on the site.
+// Use the light or dark choice made on the site.
 try {
-  for (const key of ["theme", "font"]) {
-    const value = localStorage.getItem(key);
-    if (value) document.documentElement.dataset[key] = value;
-  }
+  const theme = localStorage.getItem("theme");
+  if (theme) document.documentElement.dataset.theme = theme;
 } catch {}

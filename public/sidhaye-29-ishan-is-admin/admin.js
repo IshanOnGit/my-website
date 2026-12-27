@@ -90,6 +90,7 @@ $("unphoto").addEventListener("click", () => {
   showPhoto("");
 });
 
+const LINKS = ["github", "instagram", "x", "linkedin"];
 const say = (text) => ($("status").textContent = text);
 const show = (view) => {
   for (const id of ["signin", "files", "form"]) $(id).hidden = id !== view;
@@ -147,7 +148,8 @@ function edit(next) {
   fields.draft.checked = Boolean(page.draft);
   $("date").hidden = !(page.section === "writing" || page.path?.startsWith("writing/") || page.date);
   $("delete").hidden = !page.path || page.path === "who-am-i.md";
-  $("photo").hidden = page.path !== "who-am-i.md";
+  $("photo").hidden = $("links").hidden = page.path !== "who-am-i.md";
+  for (const name of LINKS) fields[name].value = page[name] || "";
   removePhoto = false;
   $("pick").value = "";
   showPhoto(page.photo);
@@ -174,7 +176,7 @@ form.addEventListener("submit", (event) => {
     button.disabled = true;
     say("Saving…");
     try {
-      const sent = Object.fromEntries(["title", "date", "summary", "body"].map((n) => [n, fields[n].value]));
+      const sent = Object.fromEntries(["title", "date", "summary", "body", ...LINKS].map((n) => [n, fields[n].value]));
       sent.draft = fields.draft.checked;
       const newPhoto = crop ? cropped() : "";
       const photo = { photoData: newPhoto.split(",")[1], removePhoto };

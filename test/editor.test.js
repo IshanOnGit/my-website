@@ -101,6 +101,19 @@ test("the card photo is checked, saved and removed", async (t) => {
   await assert.rejects(readFile(path.join(root, "public", second.photo)), { code: "ENOENT" });
 });
 
+test("profile links are tidied, and unsafe ones refused", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "site-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const store = localStore(path.join(root, "content"), path.join(root, "public"));
+  const sha = await store.write("who-am-i.md", serialize({ title: "Who am I?" }, "hi"));
+  const put = (extra) => handle(store, { method: "PUT", body: { path: "who-am-i.md", sha, title: "Who am I?", ...extra } });
+
+  await assert.rejects(put({ github: "javascript:alert(1)" }), { status: 400 });
+  await put({ github: "github.com/someone" });
+  const saved = await handle(store, { method: "GET", query: { path: "who-am-i.md" } });
+  assert.equal(saved.github, "https://github.com/someone");
+});
+
 test("create, edit, conflict and delete", async (t) => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "site-"));
   t.after(() => rm(dir, { recursive: true, force: true }));

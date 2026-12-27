@@ -1,6 +1,3 @@
-@import "/fonts/libre-baskerville/400.css";
-@import "/fonts/libre-baskerville/400-italic.css";
-@import "/fonts/libre-baskerville/700.css";
 @import "/fonts/inter/300.css";
 @import "/fonts/inter/300-italic.css";
 @import "/fonts/inter/600.css";
@@ -16,18 +13,18 @@
 
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
-:root[data-font="thin"] body { font-family: Inter, system-ui, sans-serif; font-weight: 300; font-size: 1.075rem; }
-:root[data-font="thin"] :is(h1, h2, h3, strong, th, .home) { font-weight: 600; }
+h1, h2, h3, strong, th, .home { font-weight: 600; }
 
 * { box-sizing: border-box; }
+html { scroll-padding-bottom: 7rem; }
 
 body {
   max-width: 40rem;
   margin: 0 auto;
-  padding: 2.5rem 1.25rem;
+  padding: 2.5rem 1.25rem 8rem;
   background: var(--bg);
   color: var(--fg);
-  font: 1.05rem/1.75 "Libre Baskerville", Baskerville, Georgia, serif;
+  font: 300 1.075rem/1.65 Inter, system-ui, sans-serif;
   overflow-wrap: break-word;
 }
 
@@ -40,21 +37,12 @@ header {
 }
 
 header a { color: var(--muted); text-decoration: none; }
-header .home { color: var(--fg); font-weight: 700; }
+header .home { color: var(--fg); }
 nav { display: flex; gap: 1.1rem; }
 nav a:hover, nav a[aria-current] { color: var(--fg); }
 
 .settings { display: flex; align-items: center; gap: 0.9rem; }
 .settings[hidden] { display: none; }
-.settings select {
-  font: inherit;
-  color: var(--muted);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 0.15rem 0.4rem;
-  cursor: pointer;
-}
 .switch { display: flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
 .switch svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .track { position: relative; width: 2.25rem; height: 1.25rem; border: 1px solid var(--muted); border-radius: 1rem; }
@@ -87,7 +75,27 @@ svg.portrait { fill: none; stroke: var(--muted); stroke-width: 1; stroke-linecap
 .list p { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.95rem; }
 .missing { color: var(--muted); border-bottom: 1px dashed var(--muted); }
 
-aside, footer { border-top: 1px solid var(--line); margin-top: 4rem; }
+aside { border-top: 1px solid var(--line); margin-top: 4rem; }
 aside h2 { margin-top: 1.5rem; }
-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1.25rem; color: var(--muted); font-size: 0.85rem; }
+/* Stays at the bottom of the window, lined up with the text column. */
+footer {
+  position: fixed;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem max(1.25rem, (100% - 37.5rem) / 2) calc(0.75rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
 footer a { color: inherit; }
+.socials { display: flex; gap: 0.9rem; }
+.socials :is(a, span) { display: flex; }
+.socials a:hover { color: var(--fg); }
+.socials svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* Keeps the fixed footer to two lines on phones. */
+@media (max-width: 34rem) { .copyright { display: none; } }

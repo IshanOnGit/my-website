@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Marked } from "marked";
-import { parse, slugify } from "./lib/content.js";
+import { parse, slugify, SOCIALS } from "./lib/content.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const src = path.join(root, "content");
@@ -29,6 +29,7 @@ async function load() {
       date: data.date || "",
       summary: data.summary || "",
       photo: data.photo || "",
+      data,
       section: parts.length > 1 ? parts[0] : "",
       url: parts.length ? `/${parts.join("/")}/` : "/",
       backlinks: new Set(),
@@ -104,6 +105,21 @@ export async function build() {
       )
       .join("")}</ul>`;
 
+  // Simple line drawings, not the official logos.
+  const icons = {
+    github: '<path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.3 6.4-1.5 6.4-7A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.7 16 2.5a13.4 13.4 0 0 0-7 0C6.3.7 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.7c0 5.5 3.3 6.7 6.4 7a3.4 3.4 0 0 0-.9 2.6V22"/>',
+    instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+    x: '<path d="M3 3h5l13 18h-5zM3 21l7.5-7.8M13.5 10.8 21 3"/>',
+    linkedin: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v6M8 7.5h.01M12 17v-6m0 2.5c0-3.3 4.5-3.3 4.5 0V17"/>',
+  };
+  const socials = SOCIALS.map(([key, label]) => {
+    const svg = `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[key]}</svg>`;
+    const url = card?.data[key] || "";
+    return url.startsWith("https://")
+      ? `<a href="${esc(url)}" aria-label="${label}" title="${label}" rel="me noopener">${svg}</a>`
+      : `<span role="img" aria-label="${label} (no link yet)" title="${label} (no link yet)">${svg}</span>`;
+  }).join("");
+
   const layout = (page, content) => `<!doctype html>
 <html lang="en">
 <head>
@@ -111,7 +127,7 @@ export async function build() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${page.url === "/" ? esc(config.title) : `${esc(page.title)} · ${esc(config.title)}`}</title>
 <meta name="description" content="${esc(page.summary || config.description)}">
-<script>try{for(const k of["theme","font"]){const v=localStorage.getItem(k);if(v)document.documentElement.dataset[k]=v}}catch{}</script>
+<script>try{const v=localStorage.getItem("theme");if(v)document.documentElement.dataset.theme=v}catch{}</script>
 <link rel="stylesheet" href="/style.css">
 <script src="/settings.js" defer></script>
 <link rel="alternate" type="application/rss+xml" title="${esc(config.title)}" href="/feed.xml">
@@ -127,12 +143,9 @@ export async function build() {
 ${content}
 </main>
 <footer>
-<span>© ${new Date().getFullYear()} ${esc(config.title)} · <a href="/feed.xml">RSS</a></span>
+<span><span class="copyright">© ${new Date().getFullYear()} ${esc(config.title)} · </span><a href="/feed.xml">RSS</a></span>
+<div class="socials">${socials}</div>
 <div class="settings" hidden>
-<select id="font" aria-label="Font">
-<option value="baskerville">Baskerville</option>
-<option value="thin">Thin</option>
-</select>
 <button id="theme" class="switch" type="button" role="switch" aria-label="Dark mode">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
 <span class="track"></span>
@@ -150,7 +163,6 @@ ${content}
 
   // Self-hosted fonts. Browsers only download one when a reader picks it.
   for (const [family, styles] of [
-    ["libre-baskerville", ["400", "400-italic", "700"]],
     ["inter", ["300", "300-italic", "600"]],
   ]) {
     const from = path.join(root, "node_modules", "@fontsource", family);
