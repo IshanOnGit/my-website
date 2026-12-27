@@ -95,11 +95,18 @@ export async function build() {
   const newestFirst = (a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title);
   const inSection = (s) => pages.filter((p) => p.section === s);
 
+  // "2027-01-01" is shown as "1 January 2027".
+  const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const time = (value) => {
+    const date = new Date(value);
+    return `<time datetime="${esc(value)}">${esc(Number.isNaN(date.getTime()) ? value : day.format(date))}</time>`;
+  };
+
   const list = (items, dated) =>
     `<ul class="list">${items
       .map(
         (p) =>
-          `<li><a href="${p.url}">${esc(p.title)}</a>${dated && p.date ? `<time>${esc(p.date)}</time>` : ""}${
+          `<li><a href="${p.url}">${esc(p.title)}</a>${dated && p.date ? time(p.date) : ""}${
             p.summary ? `<p>${esc(p.summary)}</p>` : ""
           }</li>`,
       )
@@ -128,6 +135,7 @@ export async function build() {
 <title>${page.url === "/" ? esc(config.title) : `${esc(page.title)} · ${esc(config.title)}`}</title>
 <meta name="description" content="${esc(page.summary || config.description)}">
 <script>try{const v=localStorage.getItem("theme");if(v)document.documentElement.dataset.theme=v}catch{}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 <script src="/settings.js" defer></script>
 <link rel="alternate" type="application/rss+xml" title="${esc(config.title)}" href="/feed.xml">
@@ -177,7 +185,7 @@ ${content}
 
   for (const page of pages) {
     let content = `<article>${page.url === "/" ? "" : `<h1>${esc(page.title)}</h1>`}${
-      page.date ? `<time>${esc(page.date)}</time>` : ""
+      page.date ? time(page.date) : ""
     }${page.html}</article>`;
 
     if (page.url === "/") {
