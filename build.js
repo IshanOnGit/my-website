@@ -116,7 +116,7 @@ export async function build() {
     const svg = `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[key]}</svg>`;
     const url = card?.data[key] || "";
     return url.startsWith("https://")
-      ? `<a href="${esc(url)}" aria-label="${label}" title="${label}" rel="me noopener">${svg}</a>`
+      ? `<a href="${esc(url)}" aria-label="${label}" title="${label}" target="_blank" rel="me noopener noreferrer">${svg}</a>`
       : `<span role="img" aria-label="${label} (no link yet)" title="${label} (no link yet)">${svg}</span>`;
   }).join("");
 
