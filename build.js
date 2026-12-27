@@ -118,10 +118,14 @@ export async function build() {
     instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
     x: '<path d="M3 3h5l13 18h-5zM3 21l7.5-7.8M13.5 10.8 21 3"/>',
     linkedin: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v6M8 7.5h.01M12 17v-6m0 2.5c0-3.3 4.5-3.3 4.5 0V17"/>',
+    email: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.500 6 8.500-6"/>',
   };
   const socials = SOCIALS.map(([key, label]) => {
     const svg = `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[key]}</svg>`;
-    const url = card?.data[key] || "";
+    const value = card?.data[key] || "";
+    // An email opens the visitor's mail app, so it needs no new tab.
+    if (key === "email" && value) return `<a href="mailto:${esc(value)}" aria-label="${label}" title="${label}">${svg}</a>`;
+    const url = value;
     return url.startsWith("https://")
       ? `<a href="${esc(url)}" aria-label="${label}" title="${label}" target="_blank" rel="me noopener noreferrer">${svg}</a>`
       : `<span role="img" aria-label="${label} (no link yet)" title="${label} (no link yet)">${svg}</span>`;

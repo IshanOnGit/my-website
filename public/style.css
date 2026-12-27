@@ -4,10 +4,10 @@
 
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#fbfaf7, #141413);
+  --bg: light-dark(#f5f1e8, #141413);
   --fg: light-dark(#1d1c1a, #e6e3dc);
   --muted: light-dark(#6b675f, #99958c);
-  --line: light-dark(#e4e0d8, #2d2c29);
+  --line: light-dark(#dcd6c8, #2d2c29);
   --accent: light-dark(#8a3b12, #e0a178);
 }
 

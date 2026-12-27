@@ -112,6 +112,10 @@ test("profile links are tidied, and unsafe ones refused", async (t) => {
   await put({ github: "github.com/someone" });
   const saved = await handle(store, { method: "GET", query: { path: "who-am-i.md" } });
   assert.equal(saved.github, "https://github.com/someone");
+
+  await assert.rejects(put({ sha: saved.sha, email: "a@b.com?bcc=c@d.com" }), { status: 400 });
+  await put({ sha: saved.sha, email: "mailto:someone@example.com" });
+  assert.equal((await handle(store, { method: "GET", query: { path: "who-am-i.md" } })).email, "someone@example.com");
 });
 
 test("create, edit, conflict and delete", async (t) => {

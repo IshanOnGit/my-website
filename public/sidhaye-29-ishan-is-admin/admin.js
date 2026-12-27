@@ -90,7 +90,7 @@ $("unphoto").addEventListener("click", () => {
   showPhoto("");
 });
 
-const LINKS = ["github", "instagram", "x", "linkedin"];
+const LINKS = ["github", "instagram", "x", "linkedin", "email"];
 const say = (text) => ($("status").textContent = text);
 const show = (view) => {
   for (const id of ["signin", "files", "form"]) $(id).hidden = id !== view;
