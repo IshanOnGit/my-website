@@ -1,13 +1,12 @@
 ---
 title: About
+summary: I'm Ishan, a final-year computer applications student based in India, with a particular interest in artificial intelligence, software systems, and the process of building things.  Beyond technology, I'm interested in ideas, human behaviour, personal growth, and the everyday experiences that shape how we think. I enjoy exploring unfamiliar subjects and forming my own understanding of them.
 ---
-
-_Replace this with a few lines about who you are and what you care about._
 
 ## Philosophy
 
-_The principles you keep returning to._
+Think better, act sooner.
 
 ## Contact
 
-_How people can reach you._
+Email: ishansidhaye888@gmail.com
