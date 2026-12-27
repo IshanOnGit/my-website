@@ -27,6 +27,8 @@ button:disabled { opacity: 0.5; cursor: default; }
 nav { align-items: center; flex-wrap: wrap; }
 fieldset { margin: 0 0 1rem; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 6px; font-size: 0.85rem; color: var(--muted); }
 #preview { display: block; margin-bottom: 0.75rem; border-radius: 50%; }
+#crop { display: block; width: 15rem; max-width: 100%; aspect-ratio: 1; margin-bottom: 0.75rem; border-radius: 50%; cursor: move; touch-action: none; }
+#zoom { max-width: 15rem; padding: 0; border: 0; }
 #pick { display: block; max-width: 100%; margin-bottom: 0.6rem; }
 .buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 #delete { margin-left: auto; }

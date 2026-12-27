@@ -93,8 +93,12 @@ test("the card photo is checked, saved and removed", async (t) => {
   assert.match(saved.photo, /^\/images\/photo-[0-9a-f]{12}\.jpg$/);
   assert.deepEqual(await readFile(path.join(root, "public", saved.photo)), jpeg);
 
-  const removed = await put({ sha: saved.sha, removePhoto: true });
+  const second = await put({ sha: saved.sha, photoData: Buffer.from([0xff, 0xd8, 0xff, 0, 0xd9]).toString("base64") });
+  await assert.rejects(readFile(path.join(root, "public", saved.photo)), { code: "ENOENT" });
+
+  const removed = await put({ sha: second.sha, removePhoto: true });
   assert.equal(removed.photo, "");
+  await assert.rejects(readFile(path.join(root, "public", second.photo)), { code: "ENOENT" });
 });
 
 test("create, edit, conflict and delete", async (t) => {
