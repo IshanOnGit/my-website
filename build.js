@@ -28,6 +28,7 @@ async function load() {
       title: data.title || name,
       date: data.date || "",
       summary: data.summary || "",
+      photo: data.photo || "",
       section: parts.length > 1 ? parts[0] : "",
       url: parts.length ? `/${parts.join("/")}/` : "/",
       backlinks: new Set(),
@@ -84,6 +85,11 @@ export async function build() {
     current = pages.find((p) => p.url === "/") ?? card;
     card.html = marked.parse(card.body);
   }
+
+  const portrait = (src) =>
+    src
+      ? `<img class="portrait" src="${esc(src)}" alt="Photo of ${esc(config.title)}" width="112" height="112">`
+      : `<svg class="portrait" viewBox="0 0 24 24" role="img" aria-label="No photo yet"><circle cx="12" cy="9.5" r="4"/><path d="M4 22c.5-4.5 4-7 8-7s7.5 2.5 8 7"/></svg>`;
 
   const newestFirst = (a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title);
   const inSection = (s) => pages.filter((p) => p.section === s);
@@ -163,7 +169,7 @@ ${content}
     }${page.html}</article>`;
 
     if (page.url === "/") {
-      if (card) content = `<section class="card"><h2>${esc(card.title)}</h2>${card.html}</section>` + content;
+      if (card) content = `<section class="card">${portrait(card.photo)}<div><h2>${esc(card.title)}</h2>${card.html}</div></section>` + content;
       const recent = inSection("writing").sort(newestFirst).slice(0, 5);
       if (recent.length) content += `<h2>Recent writing</h2>${list(recent, true)}`;
     }

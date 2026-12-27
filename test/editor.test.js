@@ -79,6 +79,24 @@ test("sign-in only admits the owner and checks state", async (t) => {
   assert.equal(res.code, 400);
 });
 
+test("the card photo is checked, saved and removed", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "site-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const store = localStore(path.join(root, "content"), path.join(root, "public"));
+  const sha = await store.write("who-am-i.md", serialize({ title: "Who am I?" }, "hi"));
+  const put = (extra) => handle(store, { method: "PUT", body: { path: "who-am-i.md", sha, title: "Who am I?", body: "hi", ...extra } });
+
+  await assert.rejects(put({ photoData: Buffer.from("<svg/>").toString("base64") }), { status: 400 });
+
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
+  const saved = await put({ photoData: jpeg.toString("base64") });
+  assert.match(saved.photo, /^\/images\/photo-[0-9a-f]{12}\.jpg$/);
+  assert.deepEqual(await readFile(path.join(root, "public", saved.photo)), jpeg);
+
+  const removed = await put({ sha: saved.sha, removePhoto: true });
+  assert.equal(removed.photo, "");
+});
+
 test("create, edit, conflict and delete", async (t) => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "site-"));
   t.after(() => rm(dir, { recursive: true, force: true }));

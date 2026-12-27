@@ -25,6 +25,13 @@
 <div id="files" hidden></div>
 <form id="form" hidden>
 <h1 id="heading"></h1>
+<fieldset id="photo" hidden>
+<legend>Photo</legend>
+<img id="preview" alt="Current photo" width="112" height="112" hidden>
+<p id="nophoto">No photo yet. A placeholder is shown.</p>
+<input id="pick" type="file" accept="image/*" aria-label="Choose a photo">
+<button type="button" id="unphoto">Remove photo</button>
+</fieldset>
 <label>Title <input name="title" required autocomplete="off"></label>
 <label id="date">Date <input name="date" type="date"></label>
 <label>Summary <input name="summary" autocomplete="off"></label>

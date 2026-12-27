@@ -75,7 +75,10 @@ table { display: block; overflow-x: auto; border-collapse: collapse; }
 th, td { border: 1px solid var(--line); padding: 0.35em 0.75em; text-align: left; }
 hr { border: 0; border-top: 1px solid var(--line); margin: 2.5em 0; }
 
-.card { margin-bottom: 2.5rem; padding: 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: 10px; }
+.portrait { flex: none; width: 7rem; height: 7rem; border-radius: 50%; border: 1px solid var(--line); object-fit: cover; }
+svg.portrait { fill: none; stroke: var(--muted); stroke-width: 1; stroke-linecap: round; }
+.card > div { flex: 1 1 15rem; }
+.card { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; margin-bottom: 2.5rem; padding: 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: 10px; }
 .card h2 { margin: 0 0 0.5rem; }
 .card p:last-child { margin-bottom: 0; }
 
