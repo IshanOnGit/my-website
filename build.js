@@ -116,19 +116,24 @@ export async function build() {
 <nav>${config.nav
     .map(([label, href]) => `<a href="${href}"${page.url.startsWith(href) ? ' aria-current="page"' : ""}>${label}</a>`)
     .join("")}</nav>
-<div class="settings" hidden>
-<select id="font" aria-label="Font">
-<option value="">Serif</option>
-<option value="baskerville">Baskerville</option>
-<option value="thin">Thin</option>
-</select>
-<button id="theme" type="button"></button>
-</div>
 </header>
 <main>
 ${content}
 </main>
-<footer>© ${new Date().getFullYear()} ${esc(config.title)} · <a href="/feed.xml">RSS</a></footer>
+<footer>
+<span>© ${new Date().getFullYear()} ${esc(config.title)} · <a href="/feed.xml">RSS</a></span>
+<div class="settings" hidden>
+<select id="font" aria-label="Font">
+<option value="baskerville">Baskerville</option>
+<option value="thin">Thin</option>
+</select>
+<button id="theme" class="switch" type="button" role="switch" aria-label="Dark mode">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
+<span class="track"></span>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+</button>
+</div>
+</footer>
 </body>
 </html>
 `;

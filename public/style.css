@@ -16,7 +16,6 @@
 
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
-:root[data-font="baskerville"] body { font-family: "Libre Baskerville", Baskerville, Georgia, serif; font-size: 1.05rem; line-height: 1.75; }
 :root[data-font="thin"] body { font-family: Inter, system-ui, sans-serif; font-weight: 300; font-size: 1.075rem; }
 :root[data-font="thin"] :is(h1, h2, h3, strong, th, .home) { font-weight: 600; }
 
@@ -28,7 +27,7 @@ body {
   padding: 2.5rem 1.25rem;
   background: var(--bg);
   color: var(--fg);
-  font: 1.125rem/1.65 Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font: 1.05rem/1.75 "Libre Baskerville", Baskerville, Georgia, serif;
   overflow-wrap: break-word;
 }
 
@@ -45,19 +44,22 @@ header .home { color: var(--fg); font-weight: 700; }
 nav { display: flex; gap: 1.1rem; }
 nav a:hover, nav a[aria-current] { color: var(--fg); }
 
-.settings { display: flex; justify-content: flex-end; gap: 0.5rem; width: 100%; }
+.settings { display: flex; align-items: center; gap: 0.9rem; }
 .settings[hidden] { display: none; }
-.settings :is(select, button) {
+.settings select {
   font: inherit;
-  font-size: 0.8rem;
   color: var(--muted);
   background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 6px;
-  padding: 0.15rem 0.6rem;
+  padding: 0.15rem 0.4rem;
   cursor: pointer;
 }
-.settings :is(select, button):hover { color: var(--fg); }
+.switch { display: flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.switch svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.track { position: relative; width: 2.25rem; height: 1.25rem; border: 1px solid var(--muted); border-radius: 1rem; }
+.track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 0.875rem; height: 0.875rem; border-radius: 50%; background: var(--fg); transition: translate 0.2s; }
+.switch[aria-checked="true"] .track::after { translate: 1rem 0; }
 
 a { color: var(--accent); text-underline-offset: 0.18em; }
 h1, h2, h3 { line-height: 1.25; margin: 2.2em 0 0.6em; }
@@ -84,5 +86,5 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5em 0; }
 
 aside, footer { border-top: 1px solid var(--line); margin-top: 4rem; }
 aside h2 { margin-top: 1.5rem; }
-footer { padding-top: 1.25rem; color: var(--muted); font-size: 0.85rem; }
+footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1.25rem; color: var(--muted); font-size: 0.85rem; }
 footer a { color: inherit; }

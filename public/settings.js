@@ -9,7 +9,7 @@ const save = (key, value) => {
   try { localStorage.setItem(key, value); } catch {}
 };
 const isDark = () => (root.dataset.theme || (system.matches ? "dark" : "light")) === "dark";
-const label = () => (themeButton.textContent = isDark() ? "Light mode" : "Dark mode");
+const label = () => themeButton.setAttribute("aria-checked", String(isDark()));
 
 themeButton.addEventListener("click", () => {
   save("theme", isDark() ? "light" : "dark");
@@ -18,6 +18,6 @@ themeButton.addEventListener("click", () => {
 fontSelect.addEventListener("change", () => save("font", fontSelect.value));
 system.addEventListener("change", label);
 
-fontSelect.value = root.dataset.font || "";
+fontSelect.value = root.dataset.font === "thin" ? "thin" : "baskerville";
 label();
 document.querySelector(".settings").hidden = false;
