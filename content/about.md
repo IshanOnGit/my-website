@@ -6,7 +6,3 @@ summary: I'm Ishan, a final-year computer applications student based in India, w
 ## Philosophy
 
 Think better, act sooner.
-
-## Contact
-
-Email: ishansidhaye888@gmail.com
